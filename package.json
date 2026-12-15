@@ -1,0 +1,27 @@
+{
+  "name": "use-pact",
+  "version": "0.0.1",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^5.8.0"
+  },
+  "dependencies": {
+    "@kadena/client": "^1.18.3",
+    "react": "^19.3.1",
+    "stable-hash-x": "^0.2.0",
+    "swr": "^2.5.1"
+  }
+}
