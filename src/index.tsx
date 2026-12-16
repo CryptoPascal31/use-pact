@@ -11,20 +11,20 @@ type PactContextType = {
   client: IClient
   network: string;
   networkKey: string;
-  defaultChain: number;
+  defaultChain: ChainId;
 };
 
-type PactProviderProps = {
+export type PactProviderProps = {
   children: ReactNode;
   endPoint: string;
   network: string;
-  defaultChain: number;
+  defaultChain: ChainId;
 };
 
 const PactContext = createContext<PactContextType | undefined>(undefined);
 
 
-export const PactProvider = ({ children, endPoint, network, defaultChain}: PactProviderProps) => {
+export const LocalPactProvider = ({ children, endPoint, network, defaultChain}: PactProviderProps) => {
 
   const client = useMemo( () => createClient(getHostUrl(endPoint)), [endPoint])
   const networkKey = hash([endPoint, network])
@@ -71,30 +71,30 @@ function local_check(client: IClient, cmd:LocalRequestBody, options: any) {
                             return resp.result.data;});
 }
 
-function local_pact(client: IClient, pact_code:string, network:string, chain:number) {
+function local_pact(client: IClient, pact_code:string, network:string, chain:ChainId) {
   const cmd = Pact.builder
                   .execution(pact_code)
-                  .setMeta({chainId:chain.toString() as ChainId, gasLimit:LOCAL_GAS_LIMIT})
+                  .setMeta({chainId:chain, gasLimit:LOCAL_GAS_LIMIT})
                   .setNetworkId(network)
                   .createTransaction();
   return local_check(client, cmd, {signatureVerification:false, preflight:false});
 }
 
-export function useLocalPact(code:string, options?:SWRConfiguration, chain?:number)
+export function useLocalPact(code:string, options?:SWRConfiguration, chain?:ChainId)
 {
   const {client, networkKey, network, defaultChain} = usePactContext()
   const _chain = chain ?? defaultChain
   return useSWR(code?["/pact", code, networkKey, _chain]:null, x  => local_pact(client, x[1], network, x[3]), options );
 }
 
-export function useLocalPactImmutable(code:string, chain?:number)
+export function useLocalPactImmutable(code:string, chain?:ChainId)
 {
   const {client, networkKey, network, defaultChain} = usePactContext()
   const _chain = chain ?? defaultChain
   return useSWRImmutable(code?["/pactI", code, networkKey, _chain]:null, x  => local_pact(client, x[1], network, x[3]));
 }
 
-export function useLocalPactImmutableSuspense(code:string, chain?:number)
+export function useLocalPactImmutableSuspense(code:string, chain?:ChainId)
 {
   const {client, networkKey, network, defaultChain} = usePactContext()
   const _chain = chain ?? defaultChain
