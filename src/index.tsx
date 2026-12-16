@@ -80,21 +80,21 @@ function local_pact(client: IClient, pact_code:string, network:string, chain:Cha
   return local_check(client, cmd, {signatureVerification:false, preflight:false});
 }
 
-export function useLocalPact(code:string, options?:SWRConfiguration, chain?:ChainId)
+export function useLocalPact(code:string | null, options?:SWRConfiguration, chain?:ChainId)
 {
   const {client, networkKey, network, defaultChain} = usePactContext()
   const _chain = chain ?? defaultChain
   return useSWR(code?["/pact", code, networkKey, _chain]:null, x  => local_pact(client, x[1], network, x[3]), options );
 }
 
-export function useLocalPactImmutable(code:string, chain?:ChainId)
+export function useLocalPactImmutable(code:string | null, chain?:ChainId)
 {
   const {client, networkKey, network, defaultChain} = usePactContext()
   const _chain = chain ?? defaultChain
   return useSWRImmutable(code?["/pactI", code, networkKey, _chain]:null, x  => local_pact(client, x[1], network, x[3]));
 }
 
-export function useLocalPactImmutableSuspense(code:string, chain?:ChainId)
+export function useLocalPactImmutableSuspense(code:string | null, chain?:ChainId)
 {
   const {client, networkKey, network, defaultChain} = usePactContext()
   const _chain = chain ?? defaultChain
